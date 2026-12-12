@@ -13,6 +13,11 @@
   border-radius: 4px;
   color: var(--global-text-color);
 
+  // Consecutive posts read as one stack.
+  + .blog-banner {
+    margin-top: -1.25rem;
+  }
+
   .blog-banner-label {
     color: var(--global-theme-color);
     font-size: 0.75rem;

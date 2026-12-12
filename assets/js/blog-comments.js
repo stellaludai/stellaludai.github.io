@@ -91,7 +91,9 @@
       loading.textContent = seen.size ? "" : text.empty;
       more.hidden = cursor === null;
       more.textContent = text.more;
-    } catch {
+    } catch (error) {
+      // The comment service rejects articles it has not been set up for; hide the form instead of showing a broken one.
+      if (error.status === 400) root.hidden = true;
       loading.textContent = text.failed;
       more.hidden = false;
       more.textContent = text.retry;
