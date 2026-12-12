@@ -23,7 +23,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/blog/";
           },
-        },{id: "post-doing-ai4science-in-a-data-desert",
+        },{id: "post-code-sandboxes-amp-tow-trucks",
+        
+          title: "Code, Sandboxes &amp; Tow Trucks",
+        
+        description: "When the physical world becomes a constrained runtime: rethinking Code-as-Policy in embodied AI and autonomous driving.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/code_as_policy_blog.html";
+          
+        },
+      },{id: "post-doing-ai4science-in-a-data-desert",
         
           title: "Doing AI4Science in a Data Desert",
         

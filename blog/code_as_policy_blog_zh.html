@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="zh-CN" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="代码、沙盒与拖车：当物理世界变成受限的运行时：重思具身和自动驾驶的 Code-as-Policy。" />
+    <link rel="canonical" href="https://stellaludai.github.io/blog/code_as_policy_blog_zh.html" />
+    <link rel="alternate" hreflang="zh-CN" href="https://stellaludai.github.io/blog/code_as_policy_blog_zh.html" />
+    <link rel="alternate" hreflang="en" href="https://stellaludai.github.io/blog/code_as_policy_blog.html" />
+    <title>代码、沙盒与拖车：重思具身和自动驾驶的 Code-as-Policy</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #272219;
+        --text: #393228;
+        --muted: #61564a;
+        --line: #ded3c1;
+        --paper: #f7f0e4;
+        --wash: #f0e7d7;
+        --green: #395a46;
+        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        --serif: Georgia, "Times New Roman", "Songti SC", "SimSun", serif;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: 24px;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font: 17px/1.7 var(--font);
+      }
+      a {
+        color: inherit;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.19em;
+      }
+      a:hover {
+        color: var(--green);
+      }
+      :focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 4px;
+      }
+      .skip {
+        position: absolute;
+        left: 16px;
+        top: -999px;
+        z-index: 100;
+        padding: 10px 14px;
+        background: var(--paper);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .skip:focus {
+        top: 16px;
+      }
+      .shell {
+        max-width: 1140px;
+        margin-inline: auto;
+        padding-inline: 24px;
+      }
+      .masthead {
+        border-bottom: 1px solid var(--line);
+      }
+      .masthead-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 62px;
+        gap: 16px;
+      }
+      .wordmark {
+        font-family: var(--serif);
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .masthead-nav {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 13.5px;
+      }
+      .lang-switch {
+        color: var(--muted);
+      }
+      .lang-switch a {
+        text-decoration: none;
+      }
+      .lang-switch strong {
+        color: var(--ink);
+        font-weight: 700;
+      }
+      .masthead-link {
+        color: var(--muted);
+        text-decoration: none;
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      .arrow {
+        font-family: var(--font);
+      }
+      .hero {
+        border-bottom: 1px solid var(--line);
+      }
+      .hero-inner {
+        padding-block: 64px 58px;
+        max-width: 820px;
+      }
+      .eyebrow {
+        margin-bottom: 22px;
+        color: var(--muted);
+        font: 600 12px/1.4 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin-block-start: 0;
+      }
+      h1 {
+        font-size: clamp(34px, 5.5vw, 56px);
+        font-weight: 650;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        margin-bottom: 24px;
+        text-wrap: balance;
+      }
+      .standfirst {
+        font-size: clamp(19px, 2.5vw, 22px);
+        line-height: 1.45;
+        color: var(--text);
+        margin-bottom: 0;
+      }
+      .topic {
+        margin-block: 28px 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 190px minmax(0, 1fr);
+        gap: 60px;
+        padding-block: 48px 80px;
+        align-items: start;
+      }
+      .contents {
+        position: sticky;
+        top: 28px;
+      }
+      .contents h2 {
+        margin-bottom: 14px;
+        font: 600 12px/1.5 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .contents ul {
+        list-style: none;
+        margin: 0;
+        padding: 0 0 0 12px;
+        border-left: 1px solid var(--line);
+      }
+      .contents li + li {
+        margin-top: 10px;
+      }
+      .contents a {
+        color: var(--muted);
+        font-size: 13.5px;
+        line-height: 1.4;
+        text-decoration: none;
+        display: block;
+      }
+      .contents a:hover {
+        color: var(--ink);
+      }
+      .copy {
+        width: 100%;
+        max-width: none;
+      }
+      .copy h2 {
+        font-size: clamp(28px, 4vw, 42px);
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+        text-wrap: balance;
+      }
+      .copy h3 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-top: 28px;
+        margin-bottom: 10px;
+      }
+      .copy p {
+        margin-bottom: 18px;
+        color: var(--text);
+      }
+      .copy p:last-child {
+        margin-bottom: 0;
+      }
+      .copy ul {
+        margin: 16px 0 22px;
+        padding-left: 20px;
+        color: var(--text);
+      }
+      .copy li {
+        margin-bottom: 10px;
+      }
+      .copy li:last-child {
+        margin-bottom: 0;
+      }
+      .copy strong {
+        color: var(--ink);
+        font-weight: 650;
+      }
+      article section + section {
+        margin-top: 60px;
+      }
+      figure {
+        margin-inline: 0;
+        margin-block: 30px 0;
+      }
+      figcaption {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+      .paper-figure {
+        background: var(--wash);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 20px;
+      }
+      .footer {
+        border-top: 1px solid var(--line);
+      }
+      .footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 78px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      @media (max-width: 1000px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 35px;
+        }
+        .contents {
+          position: static;
+        }
+        .contents h2 {
+          margin-bottom: 9px;
+        }
+        .contents ul {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px 17px;
+          border: 0;
+        }
+        .contents li + li {
+          margin: 0;
+        }
+        .contents a {
+          padding: 0;
+          text-decoration: underline;
+        }
+      }
+      @media (max-width: 600px) {
+        .masthead-inner {
+          min-height: 55px;
+        }
+        .hero-inner {
+          padding-block: 46px;
+        }
+        .eyebrow {
+          margin-bottom: 17px;
+        }
+        h1 {
+          margin-bottom: 18px;
+        }
+        .topic {
+          margin-top: 20px;
+        }
+        .layout {
+          padding-bottom: 54px;
+        }
+        .copy h2 {
+          margin-bottom: 12px;
+        }
+      }
+      @media print {
+        .masthead,
+        .contents,
+        .footer {
+          display: none;
+        }
+        .shell {
+          width: 100%;
+        }
+        .hero-inner {
+          padding: 0 0 18pt;
+        }
+        h1 {
+          font-size: 34pt;
+        }
+        .hero {
+          background: var(--paper);
+        }
+        .layout {
+          display: block;
+          padding: 20pt 0 0;
+        }
+        .copy {
+          max-width: none;
+        }
+        article section + section {
+          margin-top: 24pt;
+        }
+        figure,
+        h2 {
+          break-inside: avoid;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+      }
+      .copy h2 {
+        margin-bottom: 20px;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      .copy code {
+        padding: 0.1em 0.35em;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: var(--wash);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 0.84em;
+        white-space: nowrap;
+      }
+      .copy .lead {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .copy ol {
+        margin: 16px 0 22px;
+        padding-left: 24px;
+        color: var(--text);
+      }
+      .copy ol li + li {
+        margin-top: 18px;
+      }
+      .copy ol li::marker {
+        color: var(--muted);
+      }
+      .copy figure {
+        margin-block: 30px;
+      }
+      .copy .references {
+        font-size: 14.5px;
+        line-height: 1.6;
+      }
+      .copy .references li + li {
+        margin-top: 0;
+      }
+      .copy .references a {
+        overflow-wrap: anywhere;
+      }
+      .paper-figure a {
+        display: block;
+        cursor: zoom-in;
+      }
+      .paper-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      @media (max-width: 760px) {
+        .paper-figure {
+          padding: 12px;
+          overflow-x: auto;
+        }
+        .paper-figure a {
+          min-width: 660px;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="/assets/css/blog-comments.css" />
+    <script src="/assets/js/blog-comments.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#article">跳转至正文</a>
+    <header class="masthead">
+      <div class="shell masthead-inner">
+        <a class="wordmark" href="#top" aria-label="Code-as-Policy, 回到顶部">Code-as-Policy</a>
+        <div class="masthead-nav">
+          <span class="lang-switch"><a href="code_as_policy_blog.html">EN</a> / <strong>中文</strong></span>
+          <a class="masthead-link" href="#contents">目录导航 <span class="arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="shell hero-inner">
+          <p class="eyebrow">研究随笔 · 具身智能</p>
+          <h1 id="title">代码、沙盒与拖车</h1>
+          <p class="standfirst">当物理世界变成受限的运行时：重思具身和自动驾驶的 Code-as-Policy</p>
+          <p class="topic">从 GPT-6.3 Astra、Qwen-SVG 与 FSD v15 说起</p>
+        </div>
+      </div>
+
+      <div class="shell layout">
+        <nav class="contents" id="contents" aria-labelledby="contents-title">
+          <h2 id="contents-title">本文目录</h2>
+          <ul>
+            <li><a href="#computing-stack">重拆计算机底座</a></li>
+            <li><a href="#verifiable-runtime">一个暴论</a></li>
+            <li><a href="#driving-sandbox">沙盒卡点</a></li>
+            <li><a href="#interface-layer">重做接口层</a></li>
+            <li><a href="#references">参考资料</a></li>
+          </ul>
+        </nav>
+
+        <article id="article" aria-labelledby="title">
+          <section id="introduction">
+            <div class="copy">
+              <p>十二月这几天，有几件技术大事引起了笔者的关注：</p>
+              <p>
+                通义千问发了 <a href="https://hub.baai.ac.cn/view/60598">Qwen-SVG</a>，没有调用任何音视频生成模型，而是用纯结构化 SVG
+                代码把图像、动画、文字乃至音频波形塞进了同一份文本文件——其中
+                <code>CodeAudio</code> 直接用代码写出修正离散余弦变换（MDCT）的量化余弦系数，107 行代码就能在浏览器里解码重建出 73,168
+                个采样点的声音。几乎同时，OpenAI 推出
+                <a href="https://openai.com/zh-Hans-CN/index/introducing-gpt-6-3-astra/">GPT-6.3 Astra</a
+                >，把原生运动与音视频直接感知、三维与机械工程仿真，以及单任务连续运行超过 24 小时的持续模式（Persistent
+                Mode）合流到了同一套模型里。而在量产车端，<a
+                  href="https://www.teslarati.com/tesla-full-self-driving-v15-reality-view-begins-wide-u-s-rollout/"
+                  >Tesla FSD v15</a
+                >
+                开始大规模推送，换上了与 Cybercab、Optimus 同源的通用视觉编码器（Universal Vision Encoder），并用单一端到端的
+                <strong>Reality View</strong> 实时生成式视图把车辆眼中的世界和下一步规划意图直接渲染出来。
+              </p>
+              <p>
+                把这三件事摆在一起，会感觉到技术路线的矛盾越发明显：在大模型主战场，Coding 正在疯狂吞噬原本属于连续信号的地盘——写网页、写 3D
+                场景、写渲染器，甚至连声波都开始用代码手搓；可在具身智能和自动驾驶这边，主流叙事却在拼命删掉人类手写的代码规则，试图用端到端神经网络直接把光子映射成关节力矩和方向盘转角。
+              </p>
+              <p>
+                顺着这种反差往深处想，我决定重新梳理一下最近争议颇多的
+                <strong>Code-as-Policy（代码即策略）</strong
+                >。如果我们先跳出“大模型写代码还是端到端直出动作”的表层站队，退回到计算机系统最底层的四层抽象——<strong>高级编程语言、编译器、机器指令集与运行时环境</strong>——许多原本纠缠不清的路线分歧，突然就有了极其清晰的坐标。
+              </p>
+            </div>
+          </section>
+
+          <section aria-labelledby="computing-stack">
+            <div class="copy">
+              <h2 id="computing-stack">重拆计算机底座：在物理世界里，谁是编译器，谁是运行时？</h2>
+              <p>
+                在经典软件工程里，一段人类意图最终变成机器动作，走的是再清晰不过的四步：<strong
+                  >高级编程语言 → 编译器 → 机器指令集 → 运行时环境</strong
+                >。如果我们把具身智能和自动驾驶的软件栈按同样的逻辑拆开，每一层其实都能找到对应物：
+              </p>
+              <figure>
+                <div class="paper-figure">
+                  <a href="/assets/img/blog/code_as_policy/fig1_stack_mapping_zh.webp" target="_blank" rel="noopener"
+                    ><img
+                      src="/assets/img/blog/code_as_policy/fig1_stack_mapping_zh.webp"
+                      width="2598"
+                      height="1172"
+                      loading="lazy"
+                      alt="手绘映射图：高级编程语言对应自然语言指令与策略代码；编译器对应运动规划器或端到端网络；机器指令集对应高层技能、局部轨迹与底盘控制；运行时环境对应真实物理世界（单倍速、不可重置），世界模型沙盒（高并发、可回滚试错）对其进行虚拟化。"
+                  /></a>
+                </div>
+                <figcaption>
+                  <strong>图 1.</strong> 从经典软件工程到具身智能与自动驾驶的四层栈映射。核心分水岭发生在“编译器”（显式运动规划求解 vs.
+                  端到端神经网络隐式编译）与“运行时”（单倍速不可重置的真实物理世界 vs. 高并发可回滚试错的世界模型沙盒）。
+                </figcaption>
+              </figure>
+              <p>
+                第一层对应 <strong>高级编程语言</strong> 的，是
+                <strong>自然语言指令与策略代码</strong
+                >。它承载的是人类或上层智能体对任务目标与行为逻辑的显式表达——既可以是“把桌上的玻璃杯放到托盘里”“前方施工借道绕行”这样的任务语义描述，也可以是早期
+                <em>Code as Policies</em> 路线里由大模型编写的策略脚本、状态机规则或规划代价函数。
+              </p>
+              <p>
+                第三层对应 <strong>机器指令集</strong> 的，则是策略层与底层躯体之间约定的
+                <strong>分层动作接口</strong
+                >。在机器人和自动驾驶里，这套“指令集”并不是单一层级的，而是按抽象程度分成了三档：最上层是封装好的<strong>高层技能</strong>（例如抓取物体、礼让行人、向左变道）；中间层是带时空约束的<strong>局部轨迹</strong>（未来几秒的路径点与速度剖面）；最底层则是直接驱动电机的<strong>底盘与关节控制</strong>（转向扭矩、油门刹车开度、机械臂关节力矩）。
+              </p>
+              <p>
+                理解了首尾这两端，夹在中间的
+                <strong>编译器</strong>
+                在干什么就一目了然了：它的核心职责，就是把高层的“任务指令或策略代码”，在物理与几何约束下翻译成底层的“分层动作接口”。在传统工程栈或经典
+                Code-as-Policy 架构里，充当编译器的是显式的 <strong>运动规划器</strong>（比如自动驾驶里的二次规划求解器，或是具身操作里的
+                <code>CuRobo</code>、<code>PyRoKi</code> 逆运动学与轨迹优化库）；而在 RT-2、OpenVLA、<i>π</i><sub>0.5</sub> 乃至 NVIDIA
+                <a href="https://research.nvidia.com/publication/2025-10_alpamayo-r1">Alpamayo 1 / 1.5</a> 这类
+                <strong>VLA（视觉-语言-动作）</strong> 模型里，端到端神经网络干脆把“理解高层意图 +
+                编译生成动作”一口吞进了同一套权重里，直接隐式编译出动作 Token 或基于流匹配（Flow-matching）的连续轨迹。
+              </p>
+              <p>
+                那么，第四层的
+                <strong>运行时环境（Runtime）</strong>
+                是什么？动作指令发出去之后，真正改变系统状态、产生交互后果、并把下一帧观测吐回来的地方，就是运行时。在具身和自动驾驶里，终极的运行时只有一个——<strong>真实物理世界</strong>。
+              </p>
+              <p>
+                但真实物理世界是一个<strong>操作极度受限、甚至有些严苛的运行时</strong>：它死锁在单线程 1 倍速物理时钟上，不支持
+                <code>fork()</code> 开分支，更没有廉价的 <code>reset()</code>——容器跑崩了毫秒级重启，实车跑崩一次就要叫拖车。
+              </p>
+              <p>
+                换用这个视角，<strong>世界模型（World Model）</strong>
+                的角色就很明确了：<strong>它并不是策略本身，而是在给真实物理世界写一个虚拟化扩展模块</strong>，试图在算力集群里克隆出一个高并发、可随时回滚试错的沙盒运行时，用软件虚拟化的方式去逼近那个操作极度受限的物理现实。
+              </p>
+            </div>
+          </section>
+
+          <section aria-labelledby="verifiable-runtime">
+            <div class="copy">
+              <h2 id="verifiable-runtime">一个暴论：只要存在可验证的运行时，智能体终将榨干它</h2>
+              <p>
+                随着基础模型的能力进展，不难发现：<strong
+                  >只要一个领域存在边界清晰、反馈可验证的运行时环境，AI 智能体很快就会学会彻底利用甚至“榨干”（exploit）它。</strong
+                >
+              </p>
+              <p>
+                这不是空想，而是过去两年已经在多个数字战场上反复验证过的铁律——从有编译器和单元测试兜底的代码与数学，到有浏览器 DOM
+                树与操作系统沙盒支撑的 WebUI 和 Computer Use，再到拥有明确引擎接口的 3D 与游戏领域，技术路线高度一致：<strong
+                  >数据合成 + 强化学习沙盒（RL Sandbox）</strong
+                >。前面提到的 <a href="https://hub.baai.ac.cn/view/60598">Qwen-SVG</a> 之所以非要把图像、动画乃至音频波形都硬写成 SVG
+                代码，本质上也是看中了“浏览器 + JavaScript 解码器”是一个完全确定、可编辑、可运行的成熟运行时。
+              </p>
+              <p>
+                刚发布的 <strong>GPT-6.3 Astra</strong> 与 Meta 近期开源的
+                <a href="https://arxiv.org/html/2612.02403">DominoPlanner</a>，更是把“用代码接管物理与三维运行时”推到了台前。
+              </p>
+              <p>
+                发布当天，社区里有一个有意思的案例：开发者只用了两轮提示词，就让 Astra 从零构建出了一个包含 35 个独立 3D
+                模型、能在浏览器里直接上手玩的
+                <a href="https://www.orcarouter.ai/blog/gpt-6-3-astra-gta-blender-demo">GTA 风格三维街区游戏</a>。很多人第一反应以为 OpenAI
+                藏了一个超强的 3D 网格生成模型，但扒开底层实现才会发现一个更震撼的事实：<strong
+                  >Astra 根本没有直接生成 3D 资产的接口，它是靠纯代码硬写出来的</strong
+                >。它在后台写出无头模式（Headless）的 Blender Python 脚本，靠纯几何代码把 35 个模型一个个搭出来、导出 glTF，再写 Three.js
+                代码接管相机、光照、碰撞检测与交互循环——最可怕的不是单个网格有多精细，而是 35
+                个独立资产在同一个会话里严丝合缝地遵守了统一的命名、尺度与坐标变换约定（不会出现车比马路还宽的经典错位），把一个三维图形学难题彻底降维成了“代码一致性问题”。
+              </p>
+              <p>
+                不止是 Blender 和浏览器，在 OpenAI 官方披露的实测里，Astra
+                做动画时会自己编写自定义渲染器并反复微调光照直到画面达标；做游戏移植时能写工具把 DirectX 和 Vulkan 的着色器代码自动转换到 Apple
+                Metal；在机械与电气工程里，它开始直接上手把 3D 模型转成 2D 工程图、处理高密度零件装配体和复杂 PCB
+                布线，甚至像在与马自达（Mazda）的合作案例那样，<strong>自己跑工程仿真，再读取仿真结果反过来迭代修改机械设计</strong>。配合新引入的
+                <strong>持续模式（Persistent Mode）</strong
+                >，它可以对着一个目标独立工作十几个小时甚至超过一整天——比如在开发游戏时自己模拟数千次完整游玩过程，定位并抚平难度突然飙升的关卡毛刺。
+              </p>
+              <p>
+                那么问题来了：既然连 35 个模型的 3D 游戏、自定义渲染器和机械工程仿真都能被智能体靠持续试错跑通，为什么自动驾驶还没有被“世界模型沙盒 +
+                强化学习”彻底平推？
+              </p>
+              <p>
+                一个经典的解释是sim2real gap。深入去翻自动驾驶闭环仿真的底层细节时，我更加有实感地理解了这个gap的具体含义：<strong
+                  >在自动驾驶里，一旦虚拟运行时存在因果漏洞，智能体“榨干”的就不是驾驶能力，而是仿真器本身的缺陷。</strong
+                >
+              </p>
+            </div>
+          </section>
+
+          <section aria-labelledby="driving-sandbox">
+            <div class="copy">
+              <h2 id="driving-sandbox">自动驾驶的沙盒卡点：差之毫厘的因果，谬以千里的博弈</h2>
+              <p>把视角切回自动驾驶，今天行业里的运行时组件正在从“开环几何日志回放”迈向“闭环生成式世界模型”。</p>
+              <p>
+                比较有名的架构之一是 NVIDIA 近期拿出的
+                <a href="https://haithemturki.com/files/omnidreams-small.pdf">OmniDreams + AlpaSim</a> 组合：<code>AlpaSim</code>
+                充当仿真运行时编排器，接收策略模型（如
+                <code>Alpamayo 1</code>）输出的驾驶动作并更新状态，再交由基于自回归整流流（Rectified-Flow）的视频世界模型
+                <code>OmniDreams</code>（利用历史帧 KV Cache 维持长时序一致性）实时合成下一帧多视角相机画面喂回给策略；另一条promising
+                的路线，则是基于 <strong>3D Gaussian Splatting（3DGS）</strong> 的三维重建式闭环沙盒。
+              </p>
+              <p>
+                表面上看，闭环已经跑通了；但只要把强化学习智能体放进去自由探索，现有渲染器与仿真器的<strong>三大核心卡点</strong>就会立刻暴露出来：
+              </p>
+              <p>
+                <strong class="lead">第一，新视角视觉崩坏与死板交互的耦合失真。</strong>
+                只要自车在强化学习探索中走出了偏离原采集车轨迹的新路线，传统回放里的旁车不仅不会像真人司机那样博弈反应，3DGS
+                重建资产上那些原本没被相机拍全的盲区表面还会立刻爆出几何残缺与视角颜色伪影。
+              </p>
+              <p>
+                <strong class="lead">第二，细粒度博弈意图信号缺失，直接诱导策略“钻漏洞刷分”。</strong>
+                为了把这个问题讲透，我们看一个在城市道路上再常见不过的真实博弈场景：<strong>右侧车道前方遇到施工路障，右前方的旁车被迫需要向左变道切入自车车道</strong>。
+              </p>
+              <figure>
+                <div class="paper-figure">
+                  <a href="/assets/img/blog/code_as_policy/fig2_sim_causality_case_zh.webp" target="_blank" rel="noopener"
+                    ><img
+                      src="/assets/img/blog/code_as_policy/fig2_sim_causality_case_zh.webp"
+                      width="2418"
+                      height="1373"
+                      loading="lazy"
+                      alt="两幅手绘道路场景。左，缺陷仿真沙盒：旁车死板回放、画面残缺、不打转向灯，自车加速硬抢通过。右，因果闭环世界模型：旁车打左转向灯并探头准备变道，自车识别意图后提前减速礼让。"
+                  /></a>
+                </div>
+                <figcaption>
+                  <strong>图 2.</strong>
+                  右侧车道前方遇到路障时的变道博弈。左侧缺陷沙盒中，旁车死板回放、不打转向灯且暴露出新视角几何残缺，诱导自车学到“加速硬抢空当”的刷分漏洞；右侧因果闭环世界模型还原了旁车打左转向灯与探头变道的交互意图，自车才能习得真实的减速礼让策略。
+                </figcaption>
+              </figure>
+              <p>
+                在左侧缺陷沙盒里，一旦自车偏离采集轨迹，死板回放的旁车既不会因路障亮起左转向灯，侧后盲区还会爆出 3DGS
+                新视角几何残缺。强化学习在里面试错几万轮，很快就会摸出一条刷分捷径（Reward
+                Hacking）：只要一脚油门加速硬抢过那个狭窄空当，既不会触发碰撞惩罚，又能拿到极高的通行效率分。可一旦把这套“钻漏洞”学出来的策略放到真车上，面对真正在路障前猛打方向盘切出来的社会车辆，就是一起结结实实的擦碰事故。
+              </p>
+              <p>
+                只有在右侧的<strong>因果闭环世界模型</strong>里，完整几何、多车博弈与车灯意图严格耦合，自车才会被迫读懂“路障 + 左转向灯 +
+                探头姿态”的因果链并提前减速礼让。今年 11 月的一项<a href="https://arxiv.org/abs/2611.22691">闭环交互世界模型研究</a
+                >印证了这个细节的分量：<strong>仅仅是把背景车符合真实意图的信号灯准确渲染出来，就会在整整四分之一的长尾场景里改变自车的驾驶决策</strong>。
+              </p>
+              <p>
+                <strong class="lead">第三，长时序一致性、物理接触细节与算力成本的拉锯。</strong>
+                除了车灯这类视觉语义，路面积水、坑洼导致的轮胎附着系数突变（这也是 FSD v15
+                依然高度依赖实车车队海量长尾数据去攻克的难点）极难在纯视觉世界模型里精确建模；而每走一步都要跑扩散或流匹配视频采样的 GPU
+                开销，也依然制约着并发沙盒的吞吐规模。
+              </p>
+              <p>而<strong>GPT-6.3 Astra</strong> 则让我们看到了仿真世界物理真实性的飞跃——<strong>首次原生的运动与音视频直接感知能力</strong>。</p>
+              <p>
+                在此之前，让大模型用代码去搭 3D
+                场景或调仿真器，它本质上是个“盲人工程师”：只能看文本报错或抽帧静态截图，根本看不出连续运动里的物理穿模、微小顿挫或声画脱节。而 Astra
+                第一次把视频多帧联合动态与原始音频直接作为原生 Token
+                处理，甚至能自己决定何时调高帧率去重看一小时长视频里最关键的那几秒钟动作。在官方展示的网球对拉案例里，只给它一段单机位后视角视频，它就能通过<strong>听每一次球拍击球的声音</strong>并结合球员与球的运动轨迹，在脑子里逆向重建出网球的三维空间轨迹，进而生成斜向过网高度视角和正上方落点俯瞰图。
+              </p>
+              <p>
+                把这层能力投射到世界模型与具身仿真上，意义非同小可。多模态的信息越丰富，能够互相印证的地方就越多，sim2real
+                gap中，可被感知的差异就会越来越小。
+              </p>
+            </div>
+          </section>
+
+          <section aria-labelledby="interface-layer">
+            <div class="copy">
+              <h2 id="interface-layer">当运行时逼近现实之后：该重做的或许是中间那层“接口”</h2>
+              <p>
+                顺着这个推演再往前走一步，另一个更隐蔽的卡点就露出来了：就算底层运行时把物理世界还原得再细腻，如果架在它上面的“接口层”还是一根窄水管，上层策略照样接不住这些多模态信息。
+              </p>
+              <p>这其实也是现有 Code-as-Policy 迟迟摸不到上限的真正病根。</p>
+              <p>
+                ICML 2026 的 <strong>CaP-X</strong> 在测遍 12 个前沿模型后指出，现有 Code-as-Policy
+                的表现严重依赖人类专家预先设计的高层原语脚手架（Designer
+                Scaffolding），一旦撤掉人工封装直接面对底层接口，性能就会陡降。在自动驾驶里，传统代码策略的上限之所以被锁死，也是因为感知喂给代码的接口是
+                <code>3D 边界框 + 车道折线</code
+                >——防尘网半遮的三轮车、前车轮胎半度的加塞微偏、雨夜水膜与阴影的区别，在压扁成几何框的那一刻就已经发生了不可逆的信息坍缩。
+              </p>
+              <p>但停下来想一想：<strong>当年为什么整个行业把接口定死在简陋的 3D 框和固定 API 上？</strong></p>
+              <p>
+                不是因为物理世界由长方体组成，而是因为<strong>十年前坐在这层接口上面写 C++ 的是人类工程师</strong
+                >。人类的大脑读不懂高维连续特征，只能看懂三维框结构体，为了迁就人类的可读性，在系统正中间放了一个极窄的沙漏瓶颈。而纯端到端 VLA
+                为了逃离这个沙漏，又走向了另一个极端——干脆把接口层连根拔掉，从光子直通力矩，结果连同软件工程最宝贵的<strong>局部可组合性、反事实推演与形式化安全边界</strong>也一并倒掉了。
+              </p>
+              <p>
+                当“程序员”变成了多模态大模型与代码智能体，<strong>运行时向上暴露的“接口层（Abstraction Layer）”本身，其实才最该被彻底重做</strong>：
+              </p>
+              <figure>
+                <div class="paper-figure">
+                  <a href="/assets/img/blog/code_as_policy/fig3_runtime_interface_zh.webp" target="_blank" rel="noopener"
+                    ><img
+                      src="/assets/img/blog/code_as_policy/fig3_runtime_interface_zh.webp"
+                      width="2598"
+                      height="1373"
+                      loading="lazy"
+                      alt="手绘对比图。旧范式：原始多模态传感器经由狭窄的手工静态结构体传给人工规则代码，长尾物理信息丢失。新范式：连续世界与物理表征底座之上是新一代运行时抽象层，提供按需主动查询、分支推演与回滚、控制流与硬约束三组接口，与上层策略代码和智能体双向交互。"
+                  /></a>
+                </div>
+                <figcaption>
+                  <strong>图 3.</strong>
+                  运行时接口层的范式演进。旧范式受限于人类程序员可读性，用静态三维框与折线截断了长尾物理信息；新范式以连续世界表征底座吸收高熵像素税，向上暴露按需主动查询、世界模型分支推演回滚与代码安全边界三组核心原语。
+                </figcaption>
+              </figure>
+              <p>
+                这里其实会冒出一个很直接的追问：既然不再需要迁就人类的可读性，为什么不干脆像纯 VLA 那样彻底砍掉中间接口，让隐向量（Latent）一传到底？
+              </p>
+              <p>
+                原因在于，接口不只是“给人类看日志”，更是为了<strong>做系统解耦与边界校验</strong>。纯端到端把感知、博弈和底层控制揉进同一套权重，代价是丧失了可局部干预的控制流和硬安全保证。当上层“写逻辑的主体”变成大模型之后，新一代运行时接口真正需要向上暴露的，或许是三组干净的基础原语：
+              </p>
+              <ol>
+                <li>
+                  <strong class="lead">感知侧：从“每帧推送固定 <code>struct</code>”转向“按需主动 <code>query()</code>”</strong> 传统
+                  <code>3D Box</code> 的根本问题，是在还不知道下游要做什么决策之前，就逼着感知模块按固定 Schema
+                  做了一次有损序列化。更合理的切分是让底层的视觉编码底座先把高维连续特征留在显存里，只向上暴露一个轻量的场景句柄（Scene
+                  Handle）。平时策略层只读取粗粒度的拓扑结构；一旦进入模糊博弈，上层代码直接对句柄发起带参的
+                  <code>query()</code>——比如针对右前方高风险区域调高采样帧率重扫两秒（类似 Astra
+                  的主动高帧率回看机制），或定向查询某块路面区域的摩擦属性与旁车意图分布。平时不交全量“像素税”，关键时刻也不被死板的几何结构体截断长尾信息。
+                </li>
+                <li>
+                  <strong class="lead">时间侧：把世界模型封装成运行时的 <code>fork()</code>、<code>rollback()</code> 与 <code>commit()</code></strong>
+                  回到开篇那个判断：真实物理世界作为 Runtime 最严苛的限制，就是每一步动作都是不可逆的物理 <code>commit()</code>。传统接口只是单向的
+                  <code>observe(t) -&gt; act(t)</code>
+                  实时流，策略每一帧都在无回滚地单步执行。当世界模型沉入运行时底层后，它最核心的角色不该只是离线刷合成数据，而是直接变成运行时的分支推演系统调用：在向底盘提交真实控制前，上层策略先
+                  <code>fork()</code> 当前世界状态，并行推演几条候选策略未来三秒的交互连锁反应，<code>rollback()</code>
+                  掉触发碰撞或违规的分支，最后只把通过校验的分支 <code>commit()</code> 给物理执行器（FSD v15 的 Reality View
+                  把内部推演显式渲染出来，其实已经摸到了这层原语的边缘）。
+                </li>
+                <li>
+                  <strong class="lead">控制侧：代码只管 <code>if-else</code> 控制流与硬安全约束，把连续动作生成还给神经网络</strong>
+                  过去手写规划控制最拧巴的地方，在于试图用离散的
+                  <code>if-else</code>
+                  分支和手工代价项去拟合连续、高维的物理动作（比如复杂的接触力控制或丝滑的博弈轨迹）——这类连续映射本就是神经网络的强项；反过来，纯神经网络最短板的地方恰恰是长程逻辑组合与绝对不越界的硬约束（比如死守安全包络、严格执行路权状态机）。在新接口层上，两者的边界可以切得很干净：上层代码只负责编排任务阶段的
+                  <code>if-else</code> 控制流，并锁死控制障碍函数（CBF）或可达集这类硬安全边界——就像
+                  <a href="https://arxiv.org/html/2612.02403">DominoPlanner</a>
+                  先用代码算准刚体因果约束、再交给生成模型填补连续画面一样——底层神经策略则在这个被严格框定的安全可行域内，直接生成平滑的连续控制量。
+                </li>
+              </ol>
+              <p>
+                回过头看，“端到端消灭代码”其实是一个伪命题。神经网络真正淘汰的，只是当年为了迁就人类工程师肉眼读日志而发明的<strong>静态窄带结构体</strong>；当底层世界底座接管了高熵感知与未来推演，代码反而能从繁琐的底层几何与轨迹拟合里抽身出来，回到它最擅长的控制流编排与安全边界守卫上。
+              </p>
+            </div>
+          </section>
+
+          <section aria-labelledby="references">
+            <div class="copy">
+              <h2 id="references">参考资料</h2>
+              <ol class="references">
+                <li>
+                  OpenAI (2026). <em>推出 GPT-6.3 Astra</em>.
+                  <a href="https://openai.com/zh-Hans-CN/index/introducing-gpt-6-3-astra/"
+                    >https://openai.com/zh-Hans-CN/index/introducing-gpt-6-3-astra/</a
+                  >
+                </li>
+                <li>
+                  OrcaRouter (2026). <em>GPT-6.3 Astra's GTA Demo: 35 Blender Models, Two Prompts</em>.
+                  <a href="https://www.orcarouter.ai/blog/gpt-6-3-astra-gta-blender-demo"
+                    >https://www.orcarouter.ai/blog/gpt-6-3-astra-gta-blender-demo</a
+                  >
+                </li>
+                <li>
+                  Huang, J., et al., Meta Superintelligence Labs (2026).
+                  <em>DominoPlanner: Making Physical Dynamics Programmable in Video Generation</em>.
+                  <a href="https://arxiv.org/html/2612.02403">https://arxiv.org/html/2612.02403</a>
+                </li>
+                <li>
+                  通义千问团队 / 智源社区报道 (2026). <em>Qwen-SVG：以纯代码统一表征生成图像、视频、文字与音频</em>.
+                  <a href="https://hub.baai.ac.cn/view/60598">https://hub.baai.ac.cn/view/60598</a>
+                </li>
+                <li>
+                  Teslarati (2026). <em>Tesla Full Self-Driving v15 with Reality View begins wide U.S. rollout</em>.
+                  <a href="https://www.teslarati.com/tesla-full-self-driving-v15-reality-view-begins-wide-u-s-rollout/"
+                    >https://www.teslarati.com/tesla-full-self-driving-v15-reality-view-begins-wide-u-s-rollout/</a
+                  >
+                </li>
+                <li>
+                  Fu, L., et al. (ICML 2026). <em>CaP-X: A Framework for Benchmarking and Improving Coding Agents for Robot Manipulation</em>.
+                  <a href="https://arxiv.org/abs/2603.22435">https://arxiv.org/abs/2603.22435</a>
+                </li>
+                <li>
+                  NVIDIA Research (2026). <em>NVIDIA OmniDreams: Real-Time Generative World Model for Closed-Loop Autonomous Vehicle Simulation</em>.
+                  <a href="https://haithemturki.com/files/omnidreams-small.pdf">https://haithemturki.com/files/omnidreams-small.pdf</a>
+                </li>
+                <li>
+                  arXiv:2611.22691 (2026).
+                  <em>Making the World React Realistically: A Closed-Loop Interactive World Model for Autonomous Driving</em>.
+                  <a href="https://arxiv.org/abs/2611.22691">https://arxiv.org/abs/2611.22691</a>
+                </li>
+                <li>
+                  NeurIPS 2026 Workshop (2026). <em>RoboFoundry: System-as-Policy Evolution for Self-Learning Embodied Agents</em>.
+                  <a href="https://openreview.net/pdf/cee7753b53516bc208a7bad45b63def620423e5d.pdf"
+                    >https://openreview.net/pdf/cee7753b53516bc208a7bad45b63def620423e5d.pdf</a
+                  >
+                </li>
+              </ol>
+            </div>
+          </section>
+
+          <section
+            class="comments copy"
+            id="comments"
+            aria-labelledby="comments-title"
+            data-comments
+            data-article="code-as-policy"
+            data-endpoint="https://ludai-blog-comments.stellaludai.chatgpt.site/api/comments"
+          >
+            <h2 id="comments-title">评论</h2>
+            <p class="comments-description">欢迎分享你的想法。无需登录，评论会公开显示；中英文版本共享评论。</p>
+            <form class="comment-form">
+              <div class="comment-field">
+                <label for="comment-name">Your name</label>
+                <input id="comment-name" name="name" type="text" autocomplete="name" maxlength="80" required />
+              </div>
+              <div class="comment-field">
+                <label for="comment-content">Content</label>
+                <textarea id="comment-content" name="content" rows="4" maxlength="4000" required></textarea>
+              </div>
+              <div class="comment-actions">
+                <button class="comment-submit" type="submit">发表评论</button>
+                <p class="comment-status" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+            <ol class="comments-list" aria-label="已发表的评论"></ol>
+            <p class="comments-loading" role="status">正在加载评论…</p>
+            <button class="comments-more" type="button" hidden>加载更多</button>
+            <noscript><p>请启用 JavaScript 以阅读或发表评论。</p></noscript>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="shell footer-inner">
+        <a href="/blog/">← 博客列表</a><a href="#top">回到顶部 <span class="arrow" aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
+  </body>
+</html>
